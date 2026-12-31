@@ -1,0 +1,9 @@
+#wp-auto-top.wp-auto-top-idle {
+    opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #wp-auto-top {
+        transition: opacity 180ms ease;
+    }
+}

@@ -25,6 +25,7 @@ $autotopOptions = array (
     'autotop_top_val'         => '45',
     'autotop_top_unit'        => '%',
     'autotop_scroll_speed'    => 1,
+    'autotop_idle_fade'       => 0,
     'autotop_enable_home'     => 1,
     'autotop_enable_single'   => 1,
     'autotop_enable_page'     => 1,
@@ -128,6 +129,10 @@ function auto_top_plugin_admin() {
                   </td>
                 </tr>
                 <tr>
+                    <td>闲置淡化</td>
+                    <td><label><input type="checkbox" <?php checked($autotop_idle_fade, 1); ?> name="autotop_idle_fade" value="1" /> 闲置 3 秒后淡化工具条，滚动页面、悬停或聚焦时恢复</label></td>
+                </tr>
+                <tr>
                     <td>显示位置</td><td><select name="autotop_position" style="width:100px;" ><option value="left"<?php if($autotop_position == 'left') echo 'selected="selected"';?>>左</option><option value="right" <?php if($autotop_position == 'right') echo 'selected="selected"';?>>右</option></select> 相对网页正中间线距离:<input type="number" name="autotop_margin"  style="width:60px;" value="<?php echo $autotop_margin;?>" /><select name="autotop_margin_unit"><option value="px" <?php if($autotop_margin_unit == 'px') echo 'selected'; ?>>px</option><option value="%" <?php if($autotop_margin_unit == '%') echo 'selected'; ?>>%</option></select>, 距离顶部:<input type="number" style="width:60px;" name="autotop_top_val" value="<?php echo $autotop_top_val; ?>" /><select name="autotop_top_unit"><option value="px" <?php if($autotop_top_unit == 'px') echo 'selected'; ?>>px</option><option value="%" <?php if($autotop_top_unit == '%') echo 'selected'; ?>>%</option></select></td>
                 </tr>
                 <tr>
@@ -206,18 +211,29 @@ function auto_top_plugin_admin() {
     <?php
 }
 
+function auto_top_should_display() {
+    return (is_single() && get_option('autotop_enable_single') == 1)
+        || (is_page() && get_option('autotop_enable_page') == 1)
+        || (is_home() && get_option('autotop_enable_home') == 1)
+        || (is_tag() && get_option('autotop_enable_tags') == 1)
+        || (is_archive() && get_option('autotop_enable_archive') == 1);
+}
+
+function auto_top_enqueue_idle_fade() {
+    if (get_option('autotop_idle_fade', 0) != 1 || !auto_top_should_display()) {
+        return;
+    }
+    wp_enqueue_style('wp-auto-top-idle', plugins_url('wp-auto-top-idle.css', __FILE__));
+    wp_enqueue_script('wp-auto-top-idle', plugins_url('wp-auto-top-idle.js', __FILE__), array(), false, true);
+}
+
 function add_auto_top_foot_code() {
     wp_reset_query();
     $hasComments = '<div id="wp-auto-top"><div id="wp-auto-top-top"></div><div id="wp-auto-top-comment"></div><div id="wp-auto-top-bottom"></div></div>
 ';
     $noCommnets = '<div id="wp-auto-top"><div id="wp-auto-top-top"></div><div id="wp-auto-top-bottom"></div></div>';
-    if ((is_single() and get_option('autotop_enable_single') == 1) or (is_page() and get_option('autotop_enable_page') == 1)) {
-       //echo comments_open() ? $hasComments : $noCommnets;
-       echo $hasComments;
-    } elseif ((is_home() and get_option('autotop_enable_home') == 1)
-      or (is_tag() and get_option('autotop_enable_tags') == 1)
-      or (is_archive() and get_option('autotop_enable_archive') == 1)) {
-        echo $noCommnets;
+    if (auto_top_should_display()) {
+        echo (is_single() || is_page()) ? $hasComments : $noCommnets;
     }
 
     switch (get_option('autotop_comment_id_type')) {
@@ -247,4 +263,5 @@ function add_auto_top_foot_code() {
 
 register_activation_hook(__FILE__,'auto_top_active');
 add_action('admin_menu', 'auto_top_add_admin');
+add_action('wp_enqueue_scripts', 'auto_top_enqueue_idle_fade');
 add_action('wp_footer','add_auto_top_foot_code',1);

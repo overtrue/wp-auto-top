@@ -12,6 +12,7 @@ GitHub: https://github.com/overtrue/wp-auto-top
 == Description ==
 ▶ 可选择靠右模式和靠左模式。<br />
 ▶ 有30种默认颜色搭配你可以选择，或者自己做好图片放到img文件夹下后台设置启用即可。 <br />
+▶ 在设置中开启「闲置淡化」后，工具条闲置 3 秒会变淡，滚动页面、悬停或聚焦即可恢复。默认关闭。<br />
 如有问题请联系：
 http://overtrue.me
 
